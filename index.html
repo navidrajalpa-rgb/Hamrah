@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c2554"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HAMRAH"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<title>HAMRAH | همراه</title>
+<meta name="claude:search" content="A Persian study planner app called Dey-yar with a daily checklist, exam countdown, progress view, spreadsheet plan upload and desktop reminders. Deep navy and saffron design, right-to-left.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar"]}</script>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#141b33;--mut:#6b7187;--line:#e7e2d6;--brand:#1c2554;--gold:#f2a72e;--teal:#12a594;--red:#d9485f}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1124;--card:#171d38;--ink:#eef0fa;--mut:#9aa1bd;--line:#2a3154;--brand:#232d66}}
+:root[data-theme=light]{--bg:#f4f1ea;--card:#fff;--ink:#141b33;--mut:#6b7187;--line:#e7e2d6;--brand:#1c2554}
+:root[data-theme=dark]{--bg:#0d1124;--card:#171d38;--ink:#eef0fa;--mut:#9aa1bd;--line:#2a3154;--brand:#232d66}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);text-align:right;line-height:1.7}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 16px}
+button.pri{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:700}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--brand);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;gap:10px;align-items:center;margin-bottom:22px}
+.logo b{font-size:26px;font-weight:900;display:block;line-height:1.2}
+.logo small{opacity:.7;font-size:12px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{background:none;border:0;color:#ffffffb8;text-align:right;padding:11px 14px}
+nav button.on{background:#ffffff1f;color:#fff;font-weight:700;box-shadow:inset -4px 0 0 var(--gold)}
+main{padding:24px;max-width:900px;width:100%;margin:0 auto}
+.hero{background:linear-gradient(120deg,#1c2554,#35327a 60%,#5b3f7e);color:#fff;border-radius:22px;padding:22px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.hero h1{font-size:24px;font-weight:900}
+.hero .g{flex:1;min-width:200px}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),#ffffff26 0)}
+.ring span{width:76px;height:76px;border-radius:50%;background:#2a2a66;display:grid;place-items:center;font-weight:900;font-size:20px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#ffffff1c;border-radius:99px;padding:4px 14px;font-size:13px}
+.days{display:flex;align-items:center;gap:10px;margin:18px 0 10px;justify-content:space-between}
+.days h2{font-size:17px;text-align:center}
+.task{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:9px;border-right:6px solid var(--c)}
+.task input[type=checkbox]{width:24px;height:24px;accent-color:var(--teal);flex:none;cursor:pointer}
+.task .t{flex:1;min-width:0}
+.task .s{font-weight:700;color:var(--c)}
+.task .h{font-size:13px;color:var(--mut);white-space:nowrap}
+.task.done .t{opacity:.45;text-decoration:line-through}
+.task.now{box-shadow:0 0 0 2px var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+.card h3{margin-bottom:6px}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.list button{display:flex;width:100%;justify-content:space-between;margin-bottom:7px;text-align:right}
+.toast{position:fixed;bottom:18px;left:18px;right:18px;max-width:420px;background:#141b33;color:#fff;border-radius:14px;padding:12px 18px;z-index:9;border-right:5px solid var(--gold)}
+@media (max-width:700px){.app{display:block}aside{padding:12px}.logo{margin-bottom:8px}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}nav button.on{box-shadow:none}main{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:760px){.app{display:flex;flex-direction:column;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}aside{position:sticky;top:0;z-index:5;padding:10px 12px;gap:8px}.logo{margin:0;gap:8px}.logo svg{width:34px;height:34px}.logo b{font-size:20px}nav{display:flex;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px}nav button{white-space:nowrap;flex:0 0 auto;padding:7px 12px}main{width:100%;padding:14px 12px 28px}.hero{gap:12px;padding:16px}.ring{flex:0 0 76px;width:76px;height:76px}.row{flex-wrap:wrap;gap:8px}.days{gap:8px}.days button{padding:7px 10px}.task{gap:9px;padding:12px 10px}.task .h{font-size:12px;white-space:nowrap}}body{padding-top:env(safe-area-inset-top)}</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="logo"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#f2a72e"/><path d="M12 23l7 7 14-16" fill="none" stroke="#1c2554" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>HAMRAH</b><small>همراه · برنامه‌ریز درسی</small></div></div>
+<nav id="nav"></nav>
+</aside>
+<main id="main" aria-live="polite"></main>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+const SEED={"tasks":[["چهارشنبه ۲ دی","۸:۳۰–۹:۳۰","عربی","درس ۱: متن، لغات، قاعدهٔ جامد و مصدر + تمرین"],["چهارشنبه ۲ دی","۹:۴۵–۱۰:۴۵","عربی","درس ۲: متن، لغات و مشتقات + تمرین"],["چهارشنبه ۲ دی","۱۱:۰۰–۱۲:۰۰","عربی","درس ۳: متن و ترجمه (فضیلت جماعت بر حق)"],["چهارشنبه ۲ دی","۱۴:۴۵–۱۵:۴۵","تاریخ","درس ۱: امام صادق (۱) + نوشتن علت‌ها و پیامدها"],["چهارشنبه ۲ دی","۱۶:۰۰–۱۷:۰۰","عربی","مرور فعال: لغات درس ۱ تا ۳ از حفظ، بعد تصحیح"],["چهارشنبه ۲ دی","۱۷:۱۵–۱۸:۱۵","تاریخ","درس ۲: امام صادق (۲)"],["چهارشنبه ۲ دی","۱۸:۳۰–۱۹:۳۰","تاریخ","درس ۳: امام کاظم + پرسش‌های پایان درس"],["پنجشنبه ۳ دی","۸:۳۰–۹:۳۰","عربی","درس ۳: اعراب فرعی (مثنی، جمع مذکر سالم، اسماء خمسه) + تمرین"],["پنجشنبه ۳ دی","۹:۴۵–۱۰:۴۵","عربی","درس ۴: متن و اعراب فرعی (جمع مؤنث سالم، غیرمنصرف)"],["پنجشنبه ۳ دی","۱۱:۰۰–۱۲:۰۰","تاریخ","درس ۴: امام رضا"],["پنجشنبه ۳ دی","۱۴:۴۵–۱۵:۴۵","تاریخ","درس ۵: امام جواد"],["پنجشنبه ۳ دی","۱۶:۰۰–۱۷:۰۰","تاریخ","درس ۶: امام هادی"],["جمعه ۴ دی","۸:۳۰–۹:۳۰","عربی","درس ۵: متن، لغات و اعراب تقدیری و محلی"],["جمعه ۴ دی","۹:۴۵–۱۰:۴۵","علوم و فنون","لقمه ۳: مجاز (۵۱ تا ۵۴) + تست"],["جمعه ۴ دی","۱۱:۰۰–۱۲:۰۰","عربی","مرور فعال درس ۱ تا ۴: لغات از حفظ + قواعد"],["جمعه ۴ دی","۱۴:۴۵–۱۵:۴۵","تاریخ","مرور درس ۴ تا ۶ از حفظ + پرسش‌های پایان درس"],["جمعه ۴ دی","۱۶:۰۰–۱۷:۰۰","تاریخ","درس ۷: امام حسن عسکری + مرور درس ۱ تا ۳ از حفظ"],["شنبه ۵ دی","۸:۳۰–۹:۳۰","ریاضی و آمار","لقمه ۳: تابع چندضابطه‌ای (۲۸ و ۲۹) + تست"],["شنبه ۵ دی","۹:۴۵–۱۰:۴۵","عربی","درس ۶: متن، لغات و فعل مضارع مرفوع + تمرین"],["شنبه ۵ دی","۱۱:۰۰–۱۲:۰۰","فلسفه","لقمه ۲: زندگی بر اساس اندیشه (۴۰ تا ۴۲) + تست"],["شنبه ۵ دی","۱۴:۴۵–۱۵:۴۵","تاریخ","مرور فعال درس ۴ تا ۷: جدول علت، هدف و پیامد"],["شنبه ۵ دی","۱۶:۰۰–۱۷:۰۰","ریاضی و آمار","🎬 فیلم ضبط‌شده"],["یکشنبه ۶ دی","۸:۳۰–۹:۳۰","عربی","دور دوم: لغت و ترجمهٔ درس ۱ تا ۶"],["یکشنبه ۶ دی","۹:۴۵–۱۰:۴۵","عربی","دور دوم: قواعد و تمرین‌های درس ۱ تا ۶"],["یکشنبه ۶ دی","۱۱:۰۰–۱۲:۰۰","عربی","نمونه سؤال معارف، زمان‌دار (نه انسانی)"],["یکشنبه ۶ دی","۱۴:۴۵–۱۵:۴۵","عربی","تصحیح و رفع غلط"],["یکشنبه ۶ دی","۱۶:۰۰–۱۷:۰۰","عربی","مرور غلط‌ها، بعد خواب کافی"],["دوشنبه ۷ دی (امتحان عربی)","۱۴:۴۵–۱۵:۴۵","تاریخ","دور دوم: درس ۱ تا ۳"],["دوشنبه ۷ دی (امتحان عربی)","۱۶:۰۰–۱۷:۰۰","تاریخ","دور دوم: درس ۴ و ۵"],["دوشنبه ۷ دی (امتحان عربی)","۱۷:۱۵–۱۸:۱۵","تاریخ","دور دوم: درس ۶ و ۷ + خودآزمایی از حفظ"],["سه‌شنبه ۸ دی","۸:۳۰–۹:۳۰","تاریخ","پرسش‌های متن و پایان درس ۱ تا ۴، تشریحی و مکتوب"],["سه‌شنبه ۸ دی","۹:۴۵–۱۰:۴۵","تاریخ","پرسش‌های متن و پایان درس ۵ تا ۷، تشریحی و مکتوب"],["سه‌شنبه ۸ دی","۱۱:۰۰–۱۲:۰۰","تاریخ","درس ۸: امام مهدی (اگر معلم گفت جزو امتحان است)"],["سه‌شنبه ۸ دی","۱۴:۴۵–۱۵:۴۵","تاریخ","مرور خلاصه‌های درس ۱ تا ۷"],["سه‌شنبه ۸ دی","۱۶:۰۰–۱۷:۰۰","تاریخ","نمونه سؤال معارف، زمان‌دار + تصحیح"],["سه‌شنبه ۸ دی","۱۷:۱۵–۱۸:۱۵","تاریخ","فقط غلط‌ها، بعد خواب کافی"],["چهارشنبه ۹ دی (امتحان تاریخ)","۱۴:۴۵–۱۵:۴۵","علوم قرآنی","علوم قرآنی درس ۱ تا ۳"],["چهارشنبه ۹ دی (امتحان تاریخ)","۱۶:۰۰–۱۷:۰۰","علوم قرآنی","علوم قرآنی درس ۴ تا ۶"],["چهارشنبه ۹ دی (امتحان تاریخ)","۱۷:۱۵–۱۸:۱۵","علوم قرآنی","خودآزمایی درس ۱ تا ۶ + رفع غلط"],["پنجشنبه ۱۰ دی (امتحان علوم قرآنی)","۱۴:۴۵–۱۵:۴۵","روان‌شناسی","مرور و تست لقمه ۱ (۵۲ تا ۶۵)"],["پنجشنبه ۱۰ دی (امتحان علوم قرآنی)","۱۶:۰۰–۱۷:۰۰","روان‌شناسی","مرور و تست لقمه ۲ (۶۶ تا ۸۳)"],["پنجشنبه ۱۰ دی (امتحان علوم قرآنی)","۱۷:۱۵–۱۸:۱۵","روان‌شناسی","🎬 فیلم ضبط‌شده"],["جمعه ۱۱ دی","۸:۳۰–۹:۳۰","روان‌شناسی","لقمه ۳: ادراک و گشتالت (۸۴ تا ۸۷) + تست"],["جمعه ۱۱ دی","۹:۴۵–۱۰:۴۵","روان‌شناسی","لقمه ۴: حافظه (۸۸ تا ۹۸)"],["جمعه ۱۱ دی","۱۱:۰۰–۱۲:۰۰","روان‌شناسی","تست لقمه ۴"],["جمعه ۱۱ دی","۱۴:۴۵–۱۵:۴۵","روان‌شناسی","نمونه سؤال امتحانی"],["جمعه ۱۱ دی","۱۶:۰۰–۱۷:۰۰","روان‌شناسی","مرور غلط‌ها"],["جمعه ۱۱ دی","۱۷:۱۵–۱۸:۱۵","جامعه‌شناسی","ماز: لقمه ۳: جامعه جهانی (۵۸ تا ۶۳) + تست"],["جمعه ۱۱ دی","۱۸:۳۰–۱۹:۳۰","جغرافیا","ماز: لقمه ۴ (۶۲ تا ۶۶) + تست"],["جمعه ۱۱ دی","۲۰:۰۰–۲۱:۰۰","عربی","مرور برای ماز: درس ۱ تا ۳، لغت و ترجمه"],["شنبه ۱۲ دی (امتحان روان‌شناسی)","۱۴:۴۵–۱۵:۴۵","ریاضی و آمار","مرور و تست لقمه ۱ (۱۶ تا ۲۰)"],["شنبه ۱۲ دی (امتحان روان‌شناسی)","۱۶:۰۰–۱۷:۰۰","ریاضی و آمار","مرور و تست لقمه ۲ (۲۱ تا ۲۷)"],["شنبه ۱۲ دی (امتحان روان‌شناسی)","۱۷:۱۵–۱۸:۱۵","ریاضی و آمار","🎬 فیلم ضبط‌شده"],["یکشنبه ۱۳ دی","۸:۳۰–۹:۳۰","ریاضی و آمار","حل تمرین‌های کتاب، بخش ۱"],["یکشنبه ۱۳ دی","۹:۴۵–۱۰:۴۵","ریاضی و آمار","حل تمرین‌های کتاب، بخش ۲"],["یکشنبه ۱۳ دی","۱۱:۰۰–۱۲:۰۰","ریاضی و آمار","تابع چندضابطه‌ای: تمرین بیشتر"],["یکشنبه ۱۳ دی","۱۴:۴۵–۱۵:۴۵","ریاضی و آمار","نمونه سؤال زمان‌دار"],["یکشنبه ۱۳ دی","۱۶:۰۰–۱۷:۰۰","ریاضی و آمار","تصحیح و غلط‌ها"],["یکشنبه ۱۳ دی","۱۸:۳۰–۱۹:۳۰","تاریخ","مرور برای ماز: درس ۱ تا ۳ + خودآزمایی"],["دوشنبه ۱۴ دی (امتحان ریاضی)","۱۴:۴۵–۱۵:۴۵","تحلیل فرهنگی","مطالعه برای امتحان فردا، بخش ۱"],["دوشنبه ۱۴ دی (امتحان ریاضی)","۱۶:۰۰–۱۷:۰۰","تحلیل فرهنگی","بخش ۲ و خودآزمایی"],["دوشنبه ۱۴ دی (امتحان ریاضی)","۱۷:۱۵–۱۸:۱۵","جامعه‌شناسی","ماز: لقمه ۴: تحولات نظام جهانی (۶۴ تا ۶۶) + تست"],["سه‌شنبه ۱۵ دی (امتحان تحلیل فرهنگی)","۱۴:۴۵–۱۵:۴۵","زبان","لغت‌ها"],["سه‌شنبه ۱۵ دی (امتحان تحلیل فرهنگی)","۱۶:۰۰–۱۷:۰۰","زبان","گرامر"],["سه‌شنبه ۱۵ دی (امتحان تحلیل فرهنگی)","۱۷:۱۵–۱۸:۱۵","زبان","🎬 فیلم ضبط‌شده"],["سه‌شنبه ۱۵ دی (امتحان تحلیل فرهنگی)","۱۸:۳۰–۱۹:۳۰","عربی","مرور برای ماز: درس ۴ تا ۶، لغت و ترجمه"],["چهارشنبه ۱۶ دی","۸:۳۰–۹:۳۰","زبان","متن‌ها و درک مطلب"],["چهارشنبه ۱۶ دی","۹:۴۵–۱۰:۴۵","زبان","نمونه سؤال و تصحیح"],["چهارشنبه ۱۶ دی","۱۱:۰۰–۱۲:۰۰","زبان","مرور لغت و گرامر"],["چهارشنبه ۱۶ دی","۱۴:۴۵–۱۵:۴۵","علوم و فنون","مرور و تست لقمه ۱ (۳۶ تا ۴۱)"],["چهارشنبه ۱۶ دی","۱۶:۰۰–۱۷:۰۰","جغرافیا","ماز: لقمه ۵ (۶۷ تا ۷۳) + تست"],["چهارشنبه ۱۶ دی","۱۷:۱۵–۱۸:۱۵","تاریخ","مرور برای ماز: درس ۴ تا ۷ + خودآزمایی"],["پنجشنبه ۱۷ دی (امتحان زبان)","۱۴:۴۵–۱۵:۴۵","علوم و فنون","مرور و تست لقمه ۲ (۴۲ تا ۵۰)"],["پنجشنبه ۱۷ دی (امتحان زبان)","۱۶:۰۰–۱۷:۰۰","علوم و فنون","مجاز: مرور و تست"],["پنجشنبه ۱۷ دی (امتحان زبان)","۱۷:۱۵–۱۸:۱۵","علوم و فنون","🎬 فیلم ضبط‌شده"],["جمعه ۱۸ دی","۸:۳۰–۹:۳۰","علوم و فنون","همه درس‌های امتحان، دور دوم"],["جمعه ۱۸ دی","۹:۴۵–۱۰:۴۵","علوم و فنون","نمونه سؤال و تصحیح"],["جمعه ۱۸ دی","۱۱:۰۰–۱۲:۰۰","جامعه‌شناسی","ماز: مرور و تست لقمه ۱ (۳۵ تا ۵۰)"],["جمعه ۱۸ دی","۱۴:۴۵–۱۵:۴۵","جامعه‌شناسی","ماز: مرور و تست لقمه ۲ (۵۱ تا ۵۷)"],["جمعه ۱۸ دی","۱۶:۰۰–۱۷:۰۰","جغرافیا","ماز: مرور و تست لقمه ۱ (۳۷ تا ۴۶)"],["جمعه ۱۸ دی","۱۷:۱۵–۱۸:۱۵","علوم و فنون","غلط‌ها، بعد خواب کافی"],["جمعه ۱۸ دی","۱۸:۳۰–۱۹:۳۰","عربی","مرور برای ماز: قواعد درس ۱ تا ۶ + تست"],["شنبه ۱۹ دی (امتحان علوم و فنون)","۱۴:۴۵–۱۵:۴۵","فلسفه","مرور و تست لقمه ۱ (۲۸ تا ۳۹)"],["شنبه ۱۹ دی (امتحان علوم و فنون)","۱۶:۰۰–۱۷:۰۰","فلسفه","لقمه ۳: معرفت‌شناسی (۴۳ تا ۴۶) + تست"],["شنبه ۱۹ دی (امتحان علوم و فنون)","۱۷:۱۵–۱۸:۱۵","فلسفه","🎬 فیلم ضبط‌شده"],["یکشنبه ۲۰ دی","۸:۳۰–۹:۳۰","فلسفه","همه درس‌های امتحان، دور دوم"],["یکشنبه ۲۰ دی","۹:۴۵–۱۰:۴۵","فلسفه","تست لقمه ۲ و ۳"],["یکشنبه ۲۰ دی","۱۱:۰۰–۱۲:۰۰","فلسفه","نمونه سؤال و تصحیح"],["یکشنبه ۲۰ دی","۱۴:۴۵–۱۵:۴۵","جغرافیا","ماز: مرور و تست لقمه ۲ (۴۷ تا ۵۲)"],["یکشنبه ۲۰ دی","۱۶:۰۰–۱۷:۰۰","جغرافیا","ماز: مرور و تست لقمه ۳ (۵۳ تا ۶۱)"],["یکشنبه ۲۰ دی","۱۷:۱۵–۱۸:۱۵","فلسفه","غلط‌ها، بعد خواب کافی"],["یکشنبه ۲۰ دی","۱۸:۳۰–۱۹:۳۰","تاریخ","مرور برای ماز: درس ۱ تا ۷ + تست"],["دوشنبه ۲۱ دی (امتحان فلسفه)","۱۴:۴۵–۱۵:۴۵","فارسی و نگارش","مطالعه درس‌های امتحان"],["دوشنبه ۲۱ دی (امتحان فلسفه)","۱۶:۰۰–۱۷:۰۰","فارسی و نگارش","لغت و معنی شعرها"],["دوشنبه ۲۱ دی (امتحان فلسفه)","۱۷:۱۵–۱۸:۱۵","فارسی و نگارش","دستور و آرایه‌ها"],["سه‌شنبه ۲۲ دی","۸:۳۰–۹:۳۰","فارسی و نگارش","دور دوم و نگارش"],["سه‌شنبه ۲۲ دی","۹:۴۵–۱۰:۴۵","فارسی و نگارش","نمونه سؤال و تصحیح"],["سه‌شنبه ۲۲ دی","۱۱:۰۰–۱۲:۰۰","ریاضی و جامعه‌شناسی","مرور غلط‌های تست ماز"],["سه‌شنبه ۲۲ دی","۱۴:۴۵–۱۵:۴۵","اصول عقاید","پیش‌مطالعه درس ۱ تا ۴ (امتحان ۲۸ دی)"],["سه‌شنبه ۲۲ دی","۱۶:۰۰–۱۷:۰۰","اقتصاد","دور اول برای امتحان ۲۶ دی"],["سه‌شنبه ۲۲ دی","۱۷:۱۵–۱۸:۱۵","فارسی و نگارش","غلط‌ها، بعد خواب کافی"],["سه‌شنبه ۲۲ دی","۱۸:۳۰–۱۹:۳۰","عربی و تاریخ","مرور آخر برای ماز: فقط غلط‌ها و خلاصه‌ها"],["چهارشنبه ۲۳ دی (امتحان فارسی)","۱۴:۴۵–۱۵:۴۵","احکام","درس ۱ تا ۳: امر به معروف، دفاع و جهاد"],["چهارشنبه ۲۳ دی (امتحان فارسی)","۱۶:۰۰–۱۷:۰۰","احکام","درس ۴ و ۵: محرم و نامحرم، پوشش و نگاه"],["چهارشنبه ۲۳ دی (امتحان فارسی)","۱۷:۱۵–۱۸:۱۵","احکام","درس ۶ و ۷: تفریح و موسیقی، زکات + خودآزمایی"],["پنجشنبه ۲۴ دی (امتحان احکام)","۱۳:۳۰–۱۵:۴۵","همه","شرکت در پیش‌آزمون ماز"],["پنجشنبه ۲۴ دی (امتحان احکام)","۱۶:۰۰–۱۷:۰۰","همه","تحلیل پیش‌آزمون"],["پنجشنبه ۲۴ دی (امتحان احکام)","۱۷:۱۵–۱۸:۱۵","همه","معجزه شب آزمون، زنگ ۱"],["پنجشنبه ۲۴ دی (امتحان احکام)","۱۸:۳۰–۱۹:۳۰","همه","معجزه شب آزمون، زنگ ۲"],["پنجشنبه ۲۴ دی (امتحان احکام)","۲۲:۰۰","همه","زود خوابیدن"],["جمعه ۲۵ دی","صبح","همه","آزمون ماز"],["جمعه ۲۵ دی","۱۶:۰۰–۱۸:۰۰","اقتصاد","مرور برای امتحان فردا"],["شنبه ۲۶ دی (امتحان اقتصاد)","۱۴:۴۵–۱۵:۴۵","اخلاق اسلامی","درس ۱ تا ۳"],["شنبه ۲۶ دی (امتحان اقتصاد)","۱۶:۰۰–۱۷:۰۰","اخلاق اسلامی","درس ۴ و ۵ + خودآزمایی"],["شنبه ۲۶ دی (امتحان اقتصاد)","۱۷:۱۵–۱۸:۱۵","اصول عقاید","درس ۵ تا ۷ (پیش‌مطالعه)"],["یکشنبه ۲۷ دی (امتحان اخلاق)","۱۴:۴۵–۱۵:۴۵","اصول عقاید","دور دوم درس ۱ تا ۴"],["یکشنبه ۲۷ دی (امتحان اخلاق)","۱۶:۰۰–۱۷:۰۰","اصول عقاید","دور دوم درس ۵ تا ۷"],["یکشنبه ۲۷ دی (امتحان اخلاق)","۱۷:۱۵–۱۸:۱۵","اصول عقاید","پرسش‌های متن و تعمیق یادگیری"],["دوشنبه ۲۸ دی (امتحان اصول عقاید)","۱۴:۴۵–۱۵:۴۵","انسان و محیط زیست","نیمهٔ اول کتاب، بخش ۱"],["دوشنبه ۲۸ دی (امتحان اصول عقاید)","۱۶:۰۰–۱۷:۰۰","انسان و محیط زیست","نیمهٔ اول کتاب، بخش ۲"],["سه‌شنبه ۲۹ دی","۱۰:۰۰–۱۱:۳۰","انسان و محیط زیست","مرور و نمونه سؤال (امتحان فردا)"]],"exams":[["دوشنبه ۷ دی","۸:۰۰","عربی (هماهنگ)"],["چهارشنبه ۹ دی","۸:۰۰","تاریخ (هماهنگ)"],["پنجشنبه ۱۰ دی","۹:۰۰","علوم قرآنی"],["شنبه ۱۲ دی","۹:۰۰","روان‌شناسی"],["دوشنبه ۱۴ دی","۹:۰۰","ریاضی و آمار"],["سه‌شنبه ۱۵ دی","۹:۰۰","تحلیل فرهنگی"],["پنجشنبه ۱۷ دی","۹:۰۰","زبان انگلیسی"],["شنبه ۱۹ دی","۹:۰۰","علوم و فنون ادبی"],["دوشنبه ۲۱ دی","۹:۰۰","فلسفه"],["چهارشنبه ۲۳ دی","۹:۰۰","فارسی و نگارش"],["پنجشنبه ۲۴ دی","۹:۰۰","احکام"],["شنبه ۲۶ دی","۹:۰۰","اقتصاد"],["یکشنبه ۲۷ دی","۹:۰۰","اخلاق اسلامی"],["دوشنبه ۲۸ دی","۹:۰۰","اصول عقاید"],["چهارشنبه ۳۰ دی","۹:۰۰","انسان و محیط زیست"]]};
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+const KEY='hamrah-v1';
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const en=s=>String(s??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ي/g,'ی');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=id=>document.getElementById(id);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// Jalali 1405/1/1 = 2026-03-21
+function jalali(y,m,d){const off=(m<=6?(m-1)*31:186+(m-7)*30)+d-1;const base=new Date(2026,2,21,12);base.setDate(base.getDate()+off+(y-1405)*365);return iso(base)}
+function parseDate(v){
+  if(v instanceof Date)return iso(v);
+  const s=en(v);let m=s.match(/(14\d\d)\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})/);
+  if(m)return jalali(+m[1],+m[2],+m[3]);
+  m=s.match(/(\d{1,2})\s*(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)/);
+  if(m)return jalali(1405,MONTHS.indexOf(m[2])+1,+m[1]);
+  m=s.match(/20\d\d-\d\d-\d\d/);return m?m[0]:null}
+function label(k){const d=new Date(k+'T12:00');const p=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long'}).format(d);return WD[d.getDay()]+' '+p}
+function times(s){const m=[...en(s).matchAll(/(\d{1,2}):(\d\d)/g)].map(x=>+x[1]*60+ +x[2]);if(!m.length)return[/صبح/.test(s)?480:null,0];return[m[0],m[1]>m[0]?m[1]-m[0]:0]}
+function makeTasks(rows){return rows.map(r=>{const date=parseDate(r[0]);if(!date||!r[3])return null;const[start,dur]=times(r[1]??'');return{id:[date,r[1],r[2],r[3]].join('|'),date,time:String(r[1]??''),subject:String(r[2]??''),title:String(r[3]),start,dur}}).filter(Boolean)}
+function makeExams(rows){return rows.map(r=>{const date=parseDate(r[0]);return date&&r[2]?{date,time:String(r[1]??''),subject:String(r[2])}:null}).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date))}
+
+let S={tasks:makeTasks(SEED.tasks),exams:makeExams(SEED.exams),done:{},lead:5,notify:false,at:0,v:5};
+// v2: برنامهٔ رشتهٔ معارف؛ حالت ذخیره‌شدهٔ قدیمی، برنامهٔ جدید را می‌گیرد و تیک‌ها می‌مانند
+function upgrade(x){if((x.v||1)<5){x.tasks=makeTasks(SEED.tasks);x.exams=makeExams(SEED.exams);x.v=5}x.done=x.done||{};return x}
+try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.tasks)S=upgrade(l)}catch(e){}
+let view='today',day=iso(new Date()),pending=null;
+function firstDay(){const t=iso(new Date());day=(S.tasks.find(x=>x.date>=t)||S.tasks[0]||{date:t}).date}
+firstDay();
+function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('فضای ذخیره‌سازی دستگاه کافی نیست.')}}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,5000)}
+const colors={'عربی':'#d9485f','تاریخ':'#c07a1b','ریاضی و آمار':'#12a594','روان‌شناسی':'#2b8fd9','علوم و فنون':'#8b5cc7','فلسفه':'#7f9a1f','جامعه‌شناسی':'#9a6b4f','جغرافیا':'#2f9e57'};
+const color=s=>colors[s]||'#5b64c4';
+const hours=a=>Math.round(a.reduce((n,t)=>n+t.dur,0)/6)/10;
+const pct=a=>a.length?Math.round(100*a.filter(t=>S.done[t.id]).length/a.length):0;
+const diff=k=>Math.round((new Date(k+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5);
+const until=k=>{const n=diff(k);return n===0?'امروز':n===1?'فردا':fa(n)+' روز دیگر'};
+function taskHTML(t){const n=new Date(),m=n.getHours()*60+n.getMinutes();const now=t.date===iso(n)&&t.start!=null&&m>=t.start&&m<t.start+(t.dur||60);
+  return `<label class="task ${S.done[t.id]?'done':''} ${now?'now':''}" style="--c:${color(t.subject)}"><input type="checkbox" data-id="${esc(t.id)}" ${S.done[t.id]?'checked':''}><div class="t"><div class="s">${esc(t.subject)}</div><div>${esc(t.title)}</div></div><div class="h">${esc(t.time)}</div></label>`}
+const views={
+today(){const list=S.tasks.filter(t=>t.date===day),all=[...new Set(S.tasks.map(t=>t.date))],i=all.indexOf(day);
+  const ex=S.exams.find(e=>diff(e.date)>=0);const maz=S.tasks.find(t=>t.title==='آزمون ماز'&&diff(t.date)>=0);
+  return `<section class="hero"><div class="ring" style="--p:${pct(list)}"><span>${fa(pct(list))}٪</span></div><div class="g"><h1>${day===iso(new Date())?'برنامهٔ امروز':'برنامهٔ '+label(day)}</h1><div>${fa(list.filter(t=>S.done[t.id]).length)} از ${fa(list.length)} کار انجام شده · ${fa(hours(list))} ساعت</div><div class="chips">${ex?`<span class="chip">امتحان ${esc(ex.subject)}: ${until(ex.date)}</span>`:''}${maz?`<span class="chip">آزمون ماز: ${until(maz.date)}</span>`:''}</div></div></section>
+  <div class="days"><button data-day="${all[i-1]||''}" ${i>0?'':'disabled'}>→ قبلی</button><h2>${label(day)}</h2><button data-day="${all[i+1]||''}" ${i<all.length-1?'':'disabled'}>بعدی ←</button></div>
+  ${list.map(taskHTML).join('')||'<div class="card">برای این روز کاری ثبت نشده.</div>'}`},
+all(){const all=[...new Set(S.tasks.map(t=>t.date))];return '<div class="list">'+all.map(d=>{const l=S.tasks.filter(t=>t.date===d);return `<button data-open="${d}"><span><b>${label(d)}</b> <span class="mut">${esc([...new Set(l.map(t=>t.subject))].join('، '))}</span></span><span>${fa(pct(l))}٪</span></button>`}).join('')+'</div>'},
+exams(){return S.exams.map(e=>`<div class="card row" style="border-right:6px solid ${color(e.subject)}"><div><h3>${esc(e.subject)}</h3><div class="mut">${label(e.date)} · ساعت ${esc(e.time)}</div></div><b>${diff(e.date)<0?'برگزار شد':until(e.date)}</b></div>`).join('')||'<div class="card">امتحانی ثبت نشده.</div>'},
+stats(){const done=S.tasks.filter(t=>S.done[t.id]);const subs=[...new Set(S.tasks.map(t=>t.subject))];
+  return `<div class="card row"><div><div class="mut">کل پیشرفت</div><h3>${fa(pct(S.tasks))}٪</h3></div><div><div class="mut">ساعت انجام‌شده</div><h3>${fa(hours(done))} از ${fa(hours(S.tasks))}</h3></div><div><div class="mut">کارهای عقب‌افتاده</div><h3>${fa(S.tasks.filter(t=>diff(t.date)<0&&!S.done[t.id]).length)}</h3></div></div><div class="card">${subs.map(s=>{const l=S.tasks.filter(t=>t.subject===s);return `<div class="row"><span>${esc(s)}</span><span class="mut">${fa(pct(l))}٪</span></div><div class="bar"><i style="width:${pct(l)}%;background:${color(s)}"></i></div>`}).join('')}</div>`},
+settings(){return `<div class="card"><h3>وارد کردن برنامهٔ جدید</h3><p class="mut">فایل CSV با ستون‌های «تاریخ، زمان، درس، کار» را انتخاب کن. فایل Excel را ابتدا با فرمت CSV ذخیره کن.</p><input type="file" id="file" accept=".csv,text/csv"></div><div class="card"><h3>پشتیبان‌گیری و بازیابی</h3><p class="mut">از برنامه و تیک‌ها نسخهٔ پشتیبان بساز یا نسخهٔ قبلی را برگردان.</p><button class="pri" data-act="backup">دانلود نسخهٔ پشتیبان</button> <button data-act="restore">بازیابی پشتیبان</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div><div class="card"><h3>یادآوری</h3><p class="mut">اعلان‌ها به پشتیبانی مرورگر و اجازهٔ شما وابسته‌اند.</p><label>چند دقیقه قبل: <select id="lead">${[0,5,10,15].map(n=>`<option value="${n}" ${S.lead===n?'selected':''}>${fa(n)}</option>`).join('')}</select></label><p><button class="pri" data-act="notify">${S.notify?'خاموش کردن یادآوری':'روشن کردن یادآوری'}</button> <button data-act="test">اعلان آزمایشی</button></p></div><div class="card"><h3>دربارهٔ همراه</h3><p class="mut">HAMRAH | همراه · نسخهٔ آفلاین. اطلاعات روی همین دستگاه ذخیره می‌شود و به Claude وابسته نیست.</p></div>`}
+};
+const NAV=[['today','امروز'],['all','کل برنامه'],['exams','امتحان‌ها'],['stats','پیشرفت'],['settings','آپلود و اعلان']];
+function render(){$('nav').innerHTML=NAV.map(([k,v])=>`<button data-view="${k}" class="${view===k?'on':''}">${v}</button>`).join('');$('main').innerHTML=views[view]()}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.view){view=d.view;if(view==='today')firstDay()}
+  else if(d.day)day=d.day;
+  else if(d.open){day=d.open;view='today'}
+  else if(d.act==='apply'){S.tasks=pending.tasks;if(pending.exams.length)S.exams=pending.exams;pending=null;save();firstDay();view='today';toast('برنامهٔ جدید جایگزین شد.')}
+  else if(d.act==='cancel')pending=null;
+  else if(d.act==='notify'){if(!S.notify){if(await notify('یادآوری همراه روشن شد ✅'))S.notify=true}else S.notify=false;save()}
+  else if(d.act==='backup'){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HAMRAH-backup.json';a.click();URL.revokeObjectURL(a.href);toast('نسخهٔ پشتیبان آماده شد.')}
+  else if(d.act==='restore'){$('restoreFile').click()}
+  else if(d.act==='test')await notify('این یک اعلان آزمایشی است.');
+  else if(d.act==='install'){try{await desk.install.request();installState=await desk.install.state()}catch(x){toast('نصب انجام نشد.')}}
+  else if(d.act==='openapp'){try{await desk.install.open()}catch(x){toast('باز نشد؛ از منوی Start بازش کن.')}}
+  else return;
+  render()});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.id){if(t.checked)S.done[t.dataset.id]=1;else delete S.done[t.dataset.id];save();render()}
+  else if(t.id==='lead'){S.lead=+t.value;save()}
+  else if(t.id==='file'&&t.files[0]){try{pending=await readPlan(t.files[0])}catch(x){pending=null;toast(x.message)}render()}
+  else if(t.id==='restoreFile'&&t.files[0]){try{const x=JSON.parse(await t.files[0].text());if(!x.tasks||!x.exams)throw Error();S=upgrade(x);save();firstDay();view='today';render();toast('نسخهٔ پشتیبان بازیابی شد.')}catch(x){toast('فایل پشتیبان معتبر نیست.')}}});
+function parseCSV(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\\n'||c==='\\r')&&!quoted){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows}
+async function readPlan(f){const rows=parseCSV(await f.text());if(!rows.length)throw new Error('فایل CSV خالی است.');const h=rows[0].map(x=>en(x).trim());const col=re=>h.findIndex(x=>re.test(x));const d=col(/تاریخ|روز/),tm=col(/زمان|ساعت(?! خوانده)/),s=col(/درس/),w=col(/^کار/);if(d<0||s<0||w<0)throw new Error('ستون‌های «تاریخ، زمان، درس، کار» پیدا نشد.');const tasks=makeTasks(rows.slice(1).map(r=>[r[d],r[tm],r[s],r[w]]));if(!tasks.length)throw new Error('هیچ فعالیت معتبری در CSV پیدا نشد.');tasks.sort((a,b)=>a.date.localeCompare(b.date)||(a.start??0)-(b.start??0));return{tasks,exams:[]}}
+
+async function notify(body){try{if(!('Notification' in window)){toast('این مرورگر از اعلان پشتیبانی نمی‌کند.');return false}let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();if(p!=='granted'){toast('اجازهٔ اعلان داده نشد.');return false}new Notification('HAMRAH | همراه',{body:body.slice(0,300),icon:'./icon-192.png'});return true}catch(x){toast('اعلان در این حالت در دسترس نیست.');return false}}
+const sent={};function tick(){if(!S.notify)return;const n=new Date(),today=iso(n),m=n.getHours()*60+n.getMinutes();for(const t of S.tasks){if(t.date!==today||t.start==null||S.done[t.id]||sent[t.id])continue;const at=t.start-S.lead;if(m>=at&&m<=t.start+2){sent[t.id]=1;notify(`${t.subject} · ${t.time}\\n${t.title}`)}}}setInterval(tick,30000);let shown=iso(new Date());setInterval(()=>{const t=iso(new Date());if(t!==shown){shown=t;firstDay();render()}},60000);render();if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
