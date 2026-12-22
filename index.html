@@ -140,7 +140,7 @@ exams(){return S.exams.map(e=>`<div class="card row" style="border-right:6px sol
 stats(){const done=S.tasks.filter(t=>S.done[t.id]);const subs=[...new Set(S.tasks.map(t=>t.subject))];
   return `<div class="card row"><div><div class="mut">کل پیشرفت</div><h3>${fa(pct(S.tasks))}٪</h3></div><div><div class="mut">ساعت انجام‌شده</div><h3>${fa(hours(done))} از ${fa(hours(S.tasks))}</h3></div><div><div class="mut">کارهای عقب‌افتاده</div><h3>${fa(overdueTasks().length)}</h3></div></div><div class="card">${subs.map(s=>{const l=S.tasks.filter(t=>t.subject===s);return `<div class="row"><span>${esc(s)}</span><span class="mut">${fa(pct(l))}٪</span></div><div class="bar"><i style="width:${pct(l)}%;background:${color(s)}"></i></div>`}).join('')}</div>`},
 planner(){const late=overdueTasks().sort((a,b)=>a.date.localeCompare(b.date)||(a.start??0)-(b.start??0));const todayTasks=S.tasks.filter(t=>t.date===iso(new Date()));const upcoming=S.tasks.filter(t=>t.date>iso(new Date())&&!S.done[t.id]);return `<section class="planner-hero"><h2>پیگیری هوشمند برنامه</h2><p>بررسی خودکار وضعیت برنامه، کاملاً آفلاین و بدون هوش مصنوعی.</p></section><div class="card row"><div><div class="mut">فعالیت‌های عقب‌افتاده</div><h3>${fa(late.length)}</h3></div><div><div class="mut">فعالیت‌های امروز</div><h3>${fa(todayTasks.length)}</h3></div><div><div class="mut">فعالیت‌های آیندهٔ انجام‌نشده</div><h3>${fa(upcoming.length)}</h3></div></div>${late.length?`<div class="card"><h3>فعالیت‌های عقب‌افتاده</h3><p class="mut">این موارد طبق تاریخ و ساعت اصلی خودشان نمایش داده می‌شوند. برنامهٔ واردشده دست‌نخورده باقی می‌ماند.</p>${late.map(t=>`<div class="planner-item"><b>${esc(t.subject)}</b> · ${esc(t.title)}<div class="mut">زمان اصلی: ${label(t.date)} · ${esc(t.time||'ساعت ثبت نشده')}</div></div>`).join('')}</div>`:'<div class="card">هیچ فعالیت عقب‌افتاده‌ای نداری. عالیه!</div>'}<div class="card"><h3>اصل مهم همراه درس</h3><p class="mut">هیچ فعالیتی خودکار به روز دیگری منتقل نمی‌شود؛ تاریخ، ساعت، ترتیب، مدت و برنامهٔ روزهای امتحان تغییر نمی‌کند. محدودیت تعداد فعالیت هم وجود ندارد. این بخش فقط وضعیت را بررسی می‌کند تا بتوانی با حفظ برنامهٔ اصلی برای جبران تصمیم بگیری.</p></div>`},
-settings(){return `<div class="card"><h3>ورود برنامهٔ جدید</h3><p class="mut">فایل Excel، CSV یا PDF متنی را انتخاب کن. جدول باید ستون‌های تاریخ و فعالیت/کار داشته باشد؛ ستون درس و ساعت هم در صورت وجود خوانده می‌شوند. فایل در همین دستگاه پردازش می‌شود. PDF اسکن‌شده/عکس‌محور فعلاً نیاز به OCR دارد.</p><input type="file" id="file" accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.pdf" aria-label="فایل برنامه">${pending?`<p><b>${fa(pending.tasks.length)} کار پیدا شد.</b> برنامهٔ فعلی جایگزین شود؟ تیک‌های کارهای مشترک می‌مانند.</p><button class="pri" data-act="apply">جایگزین کن</button> <button data-act="cancel">انصراف</button>`:''}</div><div class="card"><h3>پشتیبان‌گیری</h3><p class="mut">برای نگهداری تیک‌ها و تغییرات، هر چند وقت یک‌بار از اطلاعاتت نسخهٔ پشتیبان بگیر.</p><p><button class="pri" data-act="backup">دانلود نسخهٔ پشتیبان</button> <button data-act="restore">بازیابی نسخهٔ پشتیبان</button><input id="backupfile" type="file" accept="application/json" hidden></p></div><div class="card"><h3>دربارهٔ همراه</h3><p class="mut">نسخهٔ مستقل و آفلاین برنامه‌ریز درسی HAMRAH. اطلاعات روی همین دستگاه ذخیره می‌شود. برای همگام‌سازی بین دستگاه‌ها باید دستی نسخهٔ پشتیبان منتقل شود.</p></div>`}
+settings(){return `<div class="card"><h3>ورود هوشمند برنامه</h3><p class="mut">فایل Excel، CSV، PDF متنی یا اسکن‌شده و عکس برنامه (JPG، PNG، WEBP) را انتخاب کن. OCR فارسی و انگلیسی روی همین دستگاه انجام می‌شود. پس از آماده‌سازی اولیه، موتور و داده‌های زبان در حافظهٔ مرورگر نگهداری می‌شوند.</p><button class="pri" data-act="ocr-prepare">آماده‌سازی OCR فارسی و انگلیسی</button><p class="mut" id="ocr-status">برای بار اول اتصال اینترنت لازم است؛ بعد از آماده‌سازی، حالت آفلاین را آزمایش کن.</p><input type="file" id="file" accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.pdf,.png,.jpg,.jpeg,.webp" aria-label="فایل برنامه"> ${pending?`<p><b>${fa(pending.tasks.length)} کار پیدا شد.</b> برنامهٔ فعلی جایگزین شود؟ تیک‌های کارهای مشترک می‌مانند.</p><button class="pri" data-act="apply">جایگزین کن</button> <button data-act="cancel">انصراف</button>`:''}</div><div class="card"><h3>پشتیبان‌گیری</h3><p class="mut">برای نگهداری تیک‌ها و تغییرات، هر چند وقت یک‌بار از اطلاعاتت نسخهٔ پشتیبان بگیر.</p><p><button class="pri" data-act="backup">دانلود نسخهٔ پشتیبان</button> <button data-act="restore">بازیابی نسخهٔ پشتیبان</button><input id="backupfile" type="file" accept="application/json" hidden></p></div><div class="card"><h3>دربارهٔ همراه</h3><p class="mut">نسخهٔ مستقل و آفلاین برنامه‌ریز درسی HAMRAH. اطلاعات روی همین دستگاه ذخیره می‌شود. برای همگام‌سازی بین دستگاه‌ها باید دستی نسخهٔ پشتیبان منتقل شود.</p></div>`}
 };
 const NAV=[['today','امروز'],['planner','برنامه‌ریز خودکار'],['all','کل برنامه'],['exams','امتحان‌ها'],['stats','پیشرفت'],['settings','آپلود و اعلان']];
 function render(){$('nav').innerHTML=NAV.map(([k,v])=>`<button data-view="${k}" class="${view===k?'on':''}">${v}</button>`).join('');$('main').innerHTML=views[view]()}
@@ -150,6 +150,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.open){day=d.open;view='today'}
   else if(d.act==='apply'){S.tasks=pending.tasks;if(pending.exams.length)S.exams=pending.exams;pending=null;save();firstDay();view='today';toast('برنامهٔ جدید جایگزین شد.')}
   else if(d.act==='cancel')pending=null;
+  else if(d.act==='ocr-prepare'){try{await prepareOCR();toast('موتور OCR آماده شد. حالا می‌توانی اینترنت را قطع کنی و یک عکس آزمایشی وارد کنی.')}catch(x){toast(x.message||'آماده‌سازی OCR انجام نشد.')}}
   else if(d.act==='backup'){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='HAMRAH-backup.json';a.click();URL.revokeObjectURL(u)}
   else if(d.act==='restore'){$('backupfile').click()}
   else return;
@@ -164,7 +165,8 @@ async function readPlan(f){
   if(ext==='csv') rows=parseCSV(await f.text());
   else if(['xlsx','xls','xlsm','xlsb','ods'].includes(ext)) rows=await parseSpreadsheet(f);
   else if(ext==='pdf') rows=await parsePDF(f);
-  else throw new Error('این فرمت پشتیبانی نمی‌شود. فایل Excel، CSV یا PDF انتخاب کن.');
+  else if(['png','jpg','jpeg','webp'].includes(ext)) rows=await parseImageOCR(f);
+  else throw new Error('این فرمت پشتیبانی نمی‌شود. فایل Excel، CSV، PDF یا عکس انتخاب کن.');
   if(!rows.length)throw new Error('فایل خالی است.');
   // پیدا کردن ردیف عنوان با نام‌های رایج فارسی و انگلیسی
   let hi=-1,idx=null;
@@ -188,32 +190,48 @@ function parseCSV(text){
   for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(c==='"'){quoted=!quoted}else if((c===','||c===';'||c==='\t')&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';if(c==='\r'&&text[i+1]==='\n')i++}else cell+=c}
   row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows;
 }
-async function parsePDF(file){
-  if(!window.pdfjsLib)throw new Error('موتور خواندن PDF بارگذاری نشده. صفحه را با اینترنت باز کن و دوباره امتحان کن.');
-  let doc;
-  try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;}
-  catch(e){throw new Error('PDF باز نشد. ممکن است رمزدار، خراب یا دارای ساختار پشتیبانی‌نشده باشد.');}
-  const all=[];
-  for(let n=1;n<=doc.numPages;n++){
-    const page=await doc.getPage(n),content=await page.getTextContent();
-    const items=content.items.filter(x=>x.str&&x.str.trim()).map(x=>({x:x.transform[4],y:x.transform[5],s:x.str.trim()}));
-    const lines=[];
-    for(const it of items){let line=lines.find(z=>Math.abs(z.y-it.y)<3);if(!line){line={y:it.y,items:[]};lines.push(line)}line.items.push(it)}
-    lines.sort((a,b)=>b.y-a.y);
-    for(const line of lines){
-      line.items.sort((a,b)=>b.x-a.x);
-      const cells=[];let cur=null,lastX=null;
-      for(const it of line.items){
-        if(cur===null||lastX-it.x>28){if(cur!==null)cells.push(cur.trim());cur=it.s}
-        else cur=it.s+' '+cur;
-        lastX=it.x;
-      }
-      if(cur!==null)cells.push(cur.trim());
-      if(cells.some(Boolean))all.push(cells);
-    }
+let ocrWorker=null,ocrLoading=null;
+const OCR_CDN={script:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',worker:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',core:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',lang:'https://tessdata.projectnaptha.com/4.0.0_fast'};
+function loadScript(src){return new Promise((resolve,reject)=>{const old=[...document.scripts].find(x=>x.src===src);if(old){if(window.Tesseract)return resolve();old.addEventListener('load',resolve,{once:true});old.addEventListener('error',reject,{once:true});return}const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=()=>reject(new Error('دریافت موتور OCR ناموفق بود. اتصال اینترنت را بررسی کن.'));document.head.appendChild(el)})}
+async function getOCRWorker(){
+  if(ocrWorker)return ocrWorker;
+  if(ocrLoading)return ocrLoading;
+  ocrLoading=(async()=>{await loadScript(OCR_CDN.script);if(!window.Tesseract)throw new Error('موتور OCR بارگذاری نشد.');
+    const w=await Tesseract.createWorker('fas+eng',1,{workerPath:OCR_CDN.worker,corePath:OCR_CDN.core,langPath:OCR_CDN.lang,cacheMethod:'write',logger:m=>{if(m.status==='recognizing text'&&m.progress)toast('خواندن متن: '+Math.round(m.progress*100)+'٪')}});
+    await w.setParameters({preserve_interword_spaces:'1'});ocrWorker=w;return w;
+  })();
+  try{return await ocrLoading}finally{ocrLoading=null}
+}
+async function prepareOCR(){toast('در حال آماده‌سازی موتور و زبان‌های فارسی و انگلیسی…');await getOCRWorker();try{const u='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const r=await fetch(u,{mode:'cors'});if(!r.ok)throw new Error('');await r.arrayBuffer()}catch(e){throw new Error('OCR آماده شد، اما دریافت بخش PDF کامل نشد. یک‌بار دیگر با اینترنت تلاش کن.')}return true}
+function ocrRows(data){
+  const out=[];const lines=data.lines||[];
+  for(const line of lines){const words=(line.words||[]).filter(w=>w.text&&w.text.trim()).sort((a,b)=>b.bbox.x0-a.bbox.x0);if(!words.length)continue;
+    const cells=[];let group=[],last=null;
+    for(const w of words){if(last!==null&&last-w.bbox.x1>42){cells.push(group.map(x=>x.text).join(' ').trim());group=[]}group.push(w);last=w.bbox.x0}
+    if(group.length)cells.push(group.map(x=>x.text).join(' ').trim());
+    out.push(cells.length>1?cells:[line.text.trim()]);
   }
-  if(!all.length)throw new Error('متن قابل استخراجی در PDF پیدا نشد. احتمالاً فایل اسکن‌شده یا عکس‌محور است؛ OCR برای این نوع PDF لازم است.');
-  return all;
+  return out.filter(r=>r.some(x=>String(x||'').trim()));
+}
+async function recognizeCanvas(canvas){const w=await getOCRWorker();const result=await w.recognize(canvas);return ocrRows(result.data)}
+async function parseImageOCR(file){
+  if(!('createImageBitmap' in window))throw new Error('این مرورگر امکان خواندن مستقیم تصویر را ندارد.');
+  let bitmap;try{bitmap=await createImageBitmap(file)}catch(e){throw new Error('تصویر باز نشد. از JPG یا PNG استفاده کن.')};
+  const scale=Math.min(2.5,2600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  const rows=await recognizeCanvas(canvas);if(!rows.length)throw new Error('متنی از تصویر تشخیص داده نشد. تصویر واضح‌تر و مستقیم از صفحه بگیر.');return rows;
+}
+async function parsePDF(file){
+  if(!window.pdfjsLib)throw new Error('موتور PDF بارگذاری نشده. صفحه را یک‌بار با اینترنت باز کن.');
+  let doc;try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;}catch(e){throw new Error('PDF باز نشد. ممکن است رمزدار یا خراب باشد.');}
+  const all=[];
+  for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n),content=await page.getTextContent();const items=content.items.filter(x=>x.str&&x.str.trim()).map(x=>({x:x.transform[4],y:x.transform[5],s:x.str.trim()}));const lines=[];
+    for(const it of items){let line=lines.find(z=>Math.abs(z.y-it.y)<3);if(!line){line={y:it.y,items:[]};lines.push(line)}line.items.push(it)}lines.sort((a,b)=>b.y-a.y);
+    for(const line of lines){line.items.sort((a,b)=>b.x-a.x);const cells=[];let cur=null,lastX=null;for(const it of line.items){if(cur===null||lastX-it.x>28){if(cur!==null)cells.push(cur.trim());cur=it.s}else cur=it.s+' '+cur;lastX=it.x}if(cur!==null)cells.push(cur.trim());if(cells.some(Boolean))all.push(cells)}
+  }
+  if(all.length)return all;
+  // PDF اسکن‌شده: هر صفحه به تصویر تبدیل و سپس OCR می‌شود.
+  const scanned=[];for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n),viewport=page.getViewport({scale:2});const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;scanned.push(...await recognizeCanvas(canvas));}
+  if(!scanned.length)throw new Error('از PDF متن قابل‌خواندن استخراج نشد. وضوح فایل را بررسی کن.');return scanned;
 }
 async function parseSpreadsheet(file){
   if(!window.XLSX)throw new Error('موتور خواندن فایل Excel هنوز بارگذاری نشده. یک‌بار با اینترنت صفحه را باز کن و دوباره امتحان کن.');
