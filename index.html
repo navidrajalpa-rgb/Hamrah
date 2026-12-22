@@ -2,9 +2,13 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c2554"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HAMRAH"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HAMRAH | همراه</title>
+<meta name="theme-color" content="#1c2554">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="claude:search" content="A Persian study planner app called Dey-yar with a daily checklist, exam countdown, progress view, spreadsheet plan upload and desktop reminders. Deep navy and saffron design, right-to-left.">
+
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar"]}</script>
 <style>
 :root{--bg:#f4f1ea;--card:#fff;--ink:#141b33;--mut:#6b7187;--line:#e7e2d6;--brand:#1c2554;--gold:#f2a72e;--teal:#12a594;--red:#d9485f}
@@ -12,7 +16,7 @@
 :root[data-theme=light]{--bg:#f4f1ea;--card:#fff;--ink:#141b33;--mut:#6b7187;--line:#e7e2d6;--brand:#1c2554}
 :root[data-theme=dark]{--bg:#0d1124;--card:#171d38;--ink:#eef0fa;--mut:#9aa1bd;--line:#2a3154;--brand:#232d66}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);text-align:right;line-height:1.7}
+body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);text-align:right;line-height:1.7}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 16px}
 button.pri{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:700}
@@ -52,12 +56,12 @@ main{padding:24px;max-width:900px;width:100%;margin:0 auto}
 .toast{position:fixed;bottom:18px;left:18px;right:18px;max-width:420px;background:#141b33;color:#fff;border-radius:14px;padding:12px 18px;z-index:9;border-right:5px solid var(--gold)}
 @media (max-width:700px){.app{display:block}aside{padding:12px}.logo{margin-bottom:8px}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}nav button.on{box-shadow:none}main{padding:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:760px){.app{display:flex;flex-direction:column;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}aside{position:sticky;top:0;z-index:5;padding:10px 12px;gap:8px}.logo{margin:0;gap:8px}.logo svg{width:34px;height:34px}.logo b{font-size:20px}nav{display:flex;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px}nav button{white-space:nowrap;flex:0 0 auto;padding:7px 12px}main{width:100%;padding:14px 12px 28px}.hero{gap:12px;padding:16px}.ring{flex:0 0 76px;width:76px;height:76px}.row{flex-wrap:wrap;gap:8px}.days{gap:8px}.days button{padding:7px 10px}.task{gap:9px;padding:12px 10px}.task .h{font-size:12px;white-space:nowrap}}body{padding-top:env(safe-area-inset-top)}</style>
+</style>
 </head>
 <body>
 <div class="app">
 <aside>
-<div class="logo"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#f2a72e"/><path d="M12 23l7 7 14-16" fill="none" stroke="#1c2554" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>HAMRAH</b><small>همراه · برنامه‌ریز درسی</small></div></div>
+<div class="logo"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#f2a72e"/><path d="M12 23l7 7 14-16" fill="none" stroke="#1c2554" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>HAMRAH</b><small>همراه امتحان‌ها</small></div></div>
 <nav id="nav"></nav>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -92,7 +96,7 @@ let S={tasks:makeTasks(SEED.tasks),exams:makeExams(SEED.exams),done:{},lead:5,no
 // v2: برنامهٔ رشتهٔ معارف؛ حالت ذخیره‌شدهٔ قدیمی، برنامهٔ جدید را می‌گیرد و تیک‌ها می‌مانند
 function upgrade(x){if((x.v||1)<5){x.tasks=makeTasks(SEED.tasks);x.exams=makeExams(SEED.exams);x.v=5}x.done=x.done||{};return x}
 try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.tasks)S=upgrade(l)}catch(e){}
-let view='today',day=iso(new Date()),pending=null;
+let view='today',day=iso(new Date()),ref=null,timer,pending=null,desk=null,installState='unavailable';
 function firstDay(){const t=iso(new Date());day=(S.tasks.find(x=>x.date>=t)||S.tasks[0]||{date:t}).date}
 firstDay();
 function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('فضای ذخیره‌سازی دستگاه کافی نیست.')}}
@@ -115,7 +119,7 @@ all(){const all=[...new Set(S.tasks.map(t=>t.date))];return '<div class="list">'
 exams(){return S.exams.map(e=>`<div class="card row" style="border-right:6px solid ${color(e.subject)}"><div><h3>${esc(e.subject)}</h3><div class="mut">${label(e.date)} · ساعت ${esc(e.time)}</div></div><b>${diff(e.date)<0?'برگزار شد':until(e.date)}</b></div>`).join('')||'<div class="card">امتحانی ثبت نشده.</div>'},
 stats(){const done=S.tasks.filter(t=>S.done[t.id]);const subs=[...new Set(S.tasks.map(t=>t.subject))];
   return `<div class="card row"><div><div class="mut">کل پیشرفت</div><h3>${fa(pct(S.tasks))}٪</h3></div><div><div class="mut">ساعت انجام‌شده</div><h3>${fa(hours(done))} از ${fa(hours(S.tasks))}</h3></div><div><div class="mut">کارهای عقب‌افتاده</div><h3>${fa(S.tasks.filter(t=>diff(t.date)<0&&!S.done[t.id]).length)}</h3></div></div><div class="card">${subs.map(s=>{const l=S.tasks.filter(t=>t.subject===s);return `<div class="row"><span>${esc(s)}</span><span class="mut">${fa(pct(l))}٪</span></div><div class="bar"><i style="width:${pct(l)}%;background:${color(s)}"></i></div>`}).join('')}</div>`},
-settings(){return `<div class="card"><h3>وارد کردن برنامهٔ جدید</h3><p class="mut">فایل CSV با ستون‌های «تاریخ، زمان، درس، کار» را انتخاب کن. فایل Excel را ابتدا با فرمت CSV ذخیره کن.</p><input type="file" id="file" accept=".csv,text/csv"></div><div class="card"><h3>پشتیبان‌گیری و بازیابی</h3><p class="mut">از برنامه و تیک‌ها نسخهٔ پشتیبان بساز یا نسخهٔ قبلی را برگردان.</p><button class="pri" data-act="backup">دانلود نسخهٔ پشتیبان</button> <button data-act="restore">بازیابی پشتیبان</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div><div class="card"><h3>یادآوری</h3><p class="mut">اعلان‌ها به پشتیبانی مرورگر و اجازهٔ شما وابسته‌اند.</p><label>چند دقیقه قبل: <select id="lead">${[0,5,10,15].map(n=>`<option value="${n}" ${S.lead===n?'selected':''}>${fa(n)}</option>`).join('')}</select></label><p><button class="pri" data-act="notify">${S.notify?'خاموش کردن یادآوری':'روشن کردن یادآوری'}</button> <button data-act="test">اعلان آزمایشی</button></p></div><div class="card"><h3>دربارهٔ همراه</h3><p class="mut">HAMRAH | همراه · نسخهٔ آفلاین. اطلاعات روی همین دستگاه ذخیره می‌شود و به Claude وابسته نیست.</p></div>`}
+settings(){return `<div class="card"><h3>ورود برنامهٔ جدید</h3><p class="mut">فایل CSV با ستون‌های «تاریخ، زمان، درس، کار» را انتخاب کن. پردازش فایل در همین دستگاه انجام می‌شود.</p><input type="file" id="file" accept=".csv" aria-label="فایل برنامه">${pending?`<p><b>${fa(pending.tasks.length)} کار پیدا شد.</b> برنامهٔ فعلی جایگزین شود؟ تیک‌های کارهای مشترک می‌مانند.</p><button class="pri" data-act="apply">جایگزین کن</button> <button data-act="cancel">انصراف</button>`:''}</div><div class="card"><h3>پشتیبان‌گیری</h3><p class="mut">برای نگهداری تیک‌ها و تغییرات، هر چند وقت یک‌بار از اطلاعاتت نسخهٔ پشتیبان بگیر.</p><p><button class="pri" data-act="backup">دانلود نسخهٔ پشتیبان</button> <button data-act="restore">بازیابی نسخهٔ پشتیبان</button><input id="backupfile" type="file" accept="application/json" hidden></p></div><div class="card"><h3>دربارهٔ همراه</h3><p class="mut">نسخهٔ مستقل و آفلاین برنامه‌ریز درسی HAMRAH. اطلاعات روی همین دستگاه ذخیره می‌شود. برای همگام‌سازی بین دستگاه‌ها باید دستی نسخهٔ پشتیبان منتقل شود.</p></div>`}
 };
 const NAV=[['today','امروز'],['all','کل برنامه'],['exams','امتحان‌ها'],['stats','پیشرفت'],['settings','آپلود و اعلان']];
 function render(){$('nav').innerHTML=NAV.map(([k,v])=>`<button data-view="${k}" class="${view===k?'on':''}">${v}</button>`).join('');$('main').innerHTML=views[view]()}
@@ -125,21 +129,32 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.open){day=d.open;view='today'}
   else if(d.act==='apply'){S.tasks=pending.tasks;if(pending.exams.length)S.exams=pending.exams;pending=null;save();firstDay();view='today';toast('برنامهٔ جدید جایگزین شد.')}
   else if(d.act==='cancel')pending=null;
-  else if(d.act==='notify'){if(!S.notify){if(await notify('یادآوری همراه روشن شد ✅'))S.notify=true}else S.notify=false;save()}
-  else if(d.act==='backup'){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HAMRAH-backup.json';a.click();URL.revokeObjectURL(a.href);toast('نسخهٔ پشتیبان آماده شد.')}
-  else if(d.act==='restore'){$('restoreFile').click()}
-  else if(d.act==='test')await notify('این یک اعلان آزمایشی است.');
-  else if(d.act==='install'){try{await desk.install.request();installState=await desk.install.state()}catch(x){toast('نصب انجام نشد.')}}
-  else if(d.act==='openapp'){try{await desk.install.open()}catch(x){toast('باز نشد؛ از منوی Start بازش کن.')}}
+  else if(d.act==='backup'){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='HAMRAH-backup.json';a.click();URL.revokeObjectURL(u)}
+  else if(d.act==='restore'){$('backupfile').click()}
   else return;
   render()});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.id){if(t.checked)S.done[t.dataset.id]=1;else delete S.done[t.dataset.id];save();render()}
   else if(t.id==='lead'){S.lead=+t.value;save()}
   else if(t.id==='file'&&t.files[0]){try{pending=await readPlan(t.files[0])}catch(x){pending=null;toast(x.message)}render()}
-  else if(t.id==='restoreFile'&&t.files[0]){try{const x=JSON.parse(await t.files[0].text());if(!x.tasks||!x.exams)throw Error();S=upgrade(x);save();firstDay();view='today';render();toast('نسخهٔ پشتیبان بازیابی شد.')}catch(x){toast('فایل پشتیبان معتبر نیست.')}}});
-function parseCSV(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\\n'||c==='\\r')&&!quoted){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows}
-async function readPlan(f){const rows=parseCSV(await f.text());if(!rows.length)throw new Error('فایل CSV خالی است.');const h=rows[0].map(x=>en(x).trim());const col=re=>h.findIndex(x=>re.test(x));const d=col(/تاریخ|روز/),tm=col(/زمان|ساعت(?! خوانده)/),s=col(/درس/),w=col(/^کار/);if(d<0||s<0||w<0)throw new Error('ستون‌های «تاریخ، زمان، درس، کار» پیدا نشد.');const tasks=makeTasks(rows.slice(1).map(r=>[r[d],r[tm],r[s],r[w]]));if(!tasks.length)throw new Error('هیچ فعالیت معتبری در CSV پیدا نشد.');tasks.sort((a,b)=>a.date.localeCompare(b.date)||(a.start??0)-(b.start??0));return{tasks,exams:[]}}
+  else if(t.id==='backupfile'&&t.files[0]){try{const x=JSON.parse(await t.files[0].text());if(!x.tasks||!x.exams)throw Error('فایل پشتیبان معتبر نیست.');S=upgrade(x);save();firstDay();view='today';render();toast('پشتیبان بازیابی شد.')}catch(x){toast(x.message||'بازیابی انجام نشد.')}}});
+async function readPlan(f){
+  if(!/\.csv$/i.test(f.name))throw new Error('برای ورود آفلاین فعلاً فایل CSV را انتخاب کن.');
+  const text=await f.text();
+  const rows=[];let row=[],cell='',quoted=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(c==='"'){quoted=!quoted}else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';if(c==='\r'&&text[i+1]==='\n')i++}else cell+=c}
+  row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
+  const h=(rows[0]||[]).map(x=>en(x).trim());const col=re=>h.findIndex(x=>re.test(x));
+  const d=col(/تاریخ|روز/),tm=col(/زمان|ساعت(?! خوانده)/),sub=col(/درس/),work=col(/^کار/);
+  if(d<0||sub<0||work<0)throw new Error('ستون‌های «تاریخ، زمان، درس، کار» پیدا نشد.');
+  const tasks=makeTasks(rows.slice(1).map(r=>[r[d],r[tm],r[sub],r[work]]));
+  if(!tasks.length)throw new Error('هیچ فعالیت معتبری در فایل پیدا نشد.');
+  tasks.sort((a,b)=>a.date.localeCompare(b.date)||(a.start??0)-(b.start??0));return{tasks,exams:[]}}
 
-async function notify(body){try{if(!('Notification' in window)){toast('این مرورگر از اعلان پشتیبانی نمی‌کند.');return false}let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();if(p!=='granted'){toast('اجازهٔ اعلان داده نشد.');return false}new Notification('HAMRAH | همراه',{body:body.slice(0,300),icon:'./icon-192.png'});return true}catch(x){toast('اعلان در این حالت در دسترس نیست.');return false}}
-const sent={};function tick(){if(!S.notify)return;const n=new Date(),today=iso(n),m=n.getHours()*60+n.getMinutes();for(const t of S.tasks){if(t.date!==today||t.start==null||S.done[t.id]||sent[t.id])continue;const at=t.start-S.lead;if(m>=at&&m<=t.start+2){sent[t.id]=1;notify(`${t.subject} · ${t.time}\\n${t.title}`)}}}setInterval(tick,30000);let shown=iso(new Date());setInterval(()=>{const t=iso(new Date());if(t!==shown){shown=t;firstDay();render()}},60000);render();if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+let shown=iso(new Date());
+setInterval(()=>{const t=iso(new Date());if(t!==shown){shown=t;firstDay();render()}},60000);
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
