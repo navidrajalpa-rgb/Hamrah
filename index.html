@@ -58,6 +58,7 @@ main{padding:24px;max-width:900px;width:100%;margin:0 auto}
 .bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:4px 0 12px}
 .bar i{display:block;height:100%;background:var(--teal)}
 .list button{display:flex;width:100%;justify-content:space-between;margin-bottom:7px;text-align:right}
+.planner-hero{background:linear-gradient(120deg,#123d50,#176b68);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}.planner-hero h2{font-size:20px;margin-bottom:4px}.planner-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.planner-item{padding:9px 0;border-bottom:1px solid var(--line)}.planner-item:last-child{border:0}
 .toast{position:fixed;bottom:18px;left:18px;right:18px;max-width:420px;background:#141b33;color:#fff;border-radius:14px;padding:12px 18px;z-index:9;border-right:5px solid var(--gold)}
 @media (max-width:700px){.app{display:block}aside{padding:12px}.logo{margin-bottom:8px}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}nav button.on{box-shadow:none}main{padding:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -99,14 +100,25 @@ function times(s){const m=[...en(s).matchAll(/(\d{1,2}):(\d\d)/g)].map(x=>+x[1]*
 function makeTasks(rows){return rows.map(r=>{const date=parseDate(r[0]);if(!date||!r[3])return null;const[start,dur]=times(r[1]??'');return{id:[date,r[1],r[2],r[3]].join('|'),date,time:String(r[1]??''),subject:String(r[2]??''),title:String(r[3]),start,dur}}).filter(Boolean)}
 function makeExams(rows){return rows.map(r=>{const date=parseDate(r[0]);return date&&r[2]?{date,time:String(r[1]??''),subject:String(r[2])}:null}).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date))}
 
-let S={tasks:makeTasks(SEED.tasks),exams:makeExams(SEED.exams),done:{},lead:5,notify:false,at:0,v:5};
-// v2: برنامهٔ رشتهٔ معارف؛ حالت ذخیره‌شدهٔ قدیمی، برنامهٔ جدید را می‌گیرد و تیک‌ها می‌مانند
-function upgrade(x){if((x.v||1)<5){x.tasks=makeTasks(SEED.tasks);x.exams=makeExams(SEED.exams);x.v=5}x.done=x.done||{};return x}
-try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.tasks)S=upgrade(l)}catch(e){}
+let S={tasks:makeTasks(SEED.tasks),exams:makeExams(SEED.exams),done:{},lead:5,notify:false,at:0,v:6};
+// ارتقا به نسخهٔ ۶: پاک‌سازی نسخه‌های جابه‌جاشدهٔ قدیمی، بدون تغییر برنامهٔ اصلی
+function upgrade(x){
+  x.done=x.done||{};
+  if(Array.isArray(x.tasks)){
+    const generated=x.tasks.filter(t=>t&&t.autoFrom);
+    generated.forEach(t=>{if(x.done[t.id])x.done[t.autoFrom]=true;});
+    x.tasks=x.tasks.filter(t=>!(t&&t.autoFrom));
+  }
+  delete x.rescheduled;
+  x.v=6;
+  return x;
+}
+try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.tasks){S=upgrade(l);localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
 let view='today',day=iso(new Date()),ref=null,timer,pending=null,desk=null,installState='unavailable';
 function firstDay(){const t=iso(new Date());const next=S.tasks.filter(x=>x.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];day=next?next.date:t}
 firstDay();
 function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('فضای ذخیره‌سازی دستگاه کافی نیست.')}}
+function overdueTasks(){return S.tasks.filter(t=>t.date<iso(new Date())&&!S.done[t.id]);}
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,5000)}
 const colors={'عربی':'#d9485f','تاریخ':'#c07a1b','ریاضی و آمار':'#12a594','روان‌شناسی':'#2b8fd9','علوم و فنون':'#8b5cc7','فلسفه':'#7f9a1f','جامعه‌شناسی':'#9a6b4f','جغرافیا':'#2f9e57'};
 const color=s=>colors[s]||'#5b64c4';
@@ -126,10 +138,11 @@ today(){const list=S.tasks.filter(t=>t.date===day),all=[...new Set(S.tasks.map(t
 all(){const all=[...new Set(S.tasks.map(t=>t.date))];return '<div class="list">'+all.map(d=>{const l=S.tasks.filter(t=>t.date===d);return `<button data-open="${d}"><span><b>${label(d)}</b> <span class="mut">${esc([...new Set(l.map(t=>t.subject))].join('، '))}</span></span><span>${fa(pct(l))}٪</span></button>`}).join('')+'</div>'},
 exams(){return S.exams.map(e=>`<div class="card row" style="border-right:6px solid ${color(e.subject)}"><div><h3>${esc(e.subject)}</h3><div class="mut">${label(e.date)} · ساعت ${esc(e.time)}</div></div><b>${diff(e.date)<0?'برگزار شد':until(e.date)}</b></div>`).join('')||'<div class="card">امتحانی ثبت نشده.</div>'},
 stats(){const done=S.tasks.filter(t=>S.done[t.id]);const subs=[...new Set(S.tasks.map(t=>t.subject))];
-  return `<div class="card row"><div><div class="mut">کل پیشرفت</div><h3>${fa(pct(S.tasks))}٪</h3></div><div><div class="mut">ساعت انجام‌شده</div><h3>${fa(hours(done))} از ${fa(hours(S.tasks))}</h3></div><div><div class="mut">کارهای عقب‌افتاده</div><h3>${fa(S.tasks.filter(t=>diff(t.date)<0&&!S.done[t.id]).length)}</h3></div></div><div class="card">${subs.map(s=>{const l=S.tasks.filter(t=>t.subject===s);return `<div class="row"><span>${esc(s)}</span><span class="mut">${fa(pct(l))}٪</span></div><div class="bar"><i style="width:${pct(l)}%;background:${color(s)}"></i></div>`}).join('')}</div>`},
+  return `<div class="card row"><div><div class="mut">کل پیشرفت</div><h3>${fa(pct(S.tasks))}٪</h3></div><div><div class="mut">ساعت انجام‌شده</div><h3>${fa(hours(done))} از ${fa(hours(S.tasks))}</h3></div><div><div class="mut">کارهای عقب‌افتاده</div><h3>${fa(overdueTasks().length)}</h3></div></div><div class="card">${subs.map(s=>{const l=S.tasks.filter(t=>t.subject===s);return `<div class="row"><span>${esc(s)}</span><span class="mut">${fa(pct(l))}٪</span></div><div class="bar"><i style="width:${pct(l)}%;background:${color(s)}"></i></div>`}).join('')}</div>`},
+planner(){const late=overdueTasks().sort((a,b)=>a.date.localeCompare(b.date)||(a.start??0)-(b.start??0));const todayTasks=S.tasks.filter(t=>t.date===iso(new Date()));const upcoming=S.tasks.filter(t=>t.date>iso(new Date())&&!S.done[t.id]);return `<section class="planner-hero"><h2>پیگیری هوشمند برنامه</h2><p>بررسی خودکار وضعیت برنامه، کاملاً آفلاین و بدون هوش مصنوعی.</p></section><div class="card row"><div><div class="mut">فعالیت‌های عقب‌افتاده</div><h3>${fa(late.length)}</h3></div><div><div class="mut">فعالیت‌های امروز</div><h3>${fa(todayTasks.length)}</h3></div><div><div class="mut">فعالیت‌های آیندهٔ انجام‌نشده</div><h3>${fa(upcoming.length)}</h3></div></div>${late.length?`<div class="card"><h3>فعالیت‌های عقب‌افتاده</h3><p class="mut">این موارد طبق تاریخ و ساعت اصلی خودشان نمایش داده می‌شوند. برنامهٔ واردشده دست‌نخورده باقی می‌ماند.</p>${late.map(t=>`<div class="planner-item"><b>${esc(t.subject)}</b> · ${esc(t.title)}<div class="mut">زمان اصلی: ${label(t.date)} · ${esc(t.time||'ساعت ثبت نشده')}</div></div>`).join('')}</div>`:'<div class="card">هیچ فعالیت عقب‌افتاده‌ای نداری. عالیه!</div>'}<div class="card"><h3>اصل مهم همراه درس</h3><p class="mut">هیچ فعالیتی خودکار به روز دیگری منتقل نمی‌شود؛ تاریخ، ساعت، ترتیب، مدت و برنامهٔ روزهای امتحان تغییر نمی‌کند. محدودیت تعداد فعالیت هم وجود ندارد. این بخش فقط وضعیت را بررسی می‌کند تا بتوانی با حفظ برنامهٔ اصلی برای جبران تصمیم بگیری.</p></div>`},
 settings(){return `<div class="card"><h3>ورود برنامهٔ جدید</h3><p class="mut">فایل Excel، CSV یا PDF متنی را انتخاب کن. جدول باید ستون‌های تاریخ و فعالیت/کار داشته باشد؛ ستون درس و ساعت هم در صورت وجود خوانده می‌شوند. فایل در همین دستگاه پردازش می‌شود. PDF اسکن‌شده/عکس‌محور فعلاً نیاز به OCR دارد.</p><input type="file" id="file" accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.pdf" aria-label="فایل برنامه">${pending?`<p><b>${fa(pending.tasks.length)} کار پیدا شد.</b> برنامهٔ فعلی جایگزین شود؟ تیک‌های کارهای مشترک می‌مانند.</p><button class="pri" data-act="apply">جایگزین کن</button> <button data-act="cancel">انصراف</button>`:''}</div><div class="card"><h3>پشتیبان‌گیری</h3><p class="mut">برای نگهداری تیک‌ها و تغییرات، هر چند وقت یک‌بار از اطلاعاتت نسخهٔ پشتیبان بگیر.</p><p><button class="pri" data-act="backup">دانلود نسخهٔ پشتیبان</button> <button data-act="restore">بازیابی نسخهٔ پشتیبان</button><input id="backupfile" type="file" accept="application/json" hidden></p></div><div class="card"><h3>دربارهٔ همراه</h3><p class="mut">نسخهٔ مستقل و آفلاین برنامه‌ریز درسی HAMRAH. اطلاعات روی همین دستگاه ذخیره می‌شود. برای همگام‌سازی بین دستگاه‌ها باید دستی نسخهٔ پشتیبان منتقل شود.</p></div>`}
 };
-const NAV=[['today','امروز'],['all','کل برنامه'],['exams','امتحان‌ها'],['stats','پیشرفت'],['settings','آپلود و اعلان']];
+const NAV=[['today','امروز'],['planner','برنامه‌ریز خودکار'],['all','کل برنامه'],['exams','امتحان‌ها'],['stats','پیشرفت'],['settings','آپلود و اعلان']];
 function render(){$('nav').innerHTML=NAV.map(([k,v])=>`<button data-view="${k}" class="${view===k?'on':''}">${v}</button>`).join('');$('main').innerHTML=views[view]()}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.view){view=d.view;if(view==='today')firstDay()}
