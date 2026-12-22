@@ -180,7 +180,7 @@ async function readPlan(f){
     const work=h.findIndex(x=>has(x,['کار','فعالیت','توضیح','task','activity','عنوان','شرح','مبحث','وظیفه']));
     if(d>=0&&work>=0&&(sub>=0||h.length>=3)){hi=i;idx={d,tm,sub,work};if(sub<0)idx.sub=-1;break}
   }
-  if(hi<0)throw new Error('ساختار جدول شناسایی نشد. در ردیف عنوان، ستون‌های تاریخ و فعالیت/کار لازم‌اند؛ نام ستون‌ها می‌تواند فارسی یا انگلیسی باشد.');
+  if(hi<0)throw new Error('متن فایل خوانده شد، اما ستون‌های جدول از هم تفکیک نشدند. برای نتیجه بهتر، فایل را مستقیم و واضح اسکن کن یا عکس JPG/PNG همان صفحه را وارد کن. این مورد در حال حاضر محدودیت تشخیص خودکار جدول است.');
   const tasks=makeTasks(rows.slice(hi+1).map(r=>[r[idx.d],idx.tm>=0?r[idx.tm]:'',idx.sub>=0?r[idx.sub]:'',r[idx.work]]));
   if(!tasks.length)throw new Error('هیچ فعالیت معتبری پیدا نشد. تاریخ‌ها را مثل ۱۴۰۵/۰۲/۱۰ یا ۱۰ اردیبهشت وارد کن.');
   tasks.sort((a,b)=>a.date.localeCompare(b.date)||(a.start??0)-(b.start??0));return{tasks,exams:[]}
@@ -204,14 +204,21 @@ async function getOCRWorker(){
 }
 async function prepareOCR(){toast('در حال آماده‌سازی موتور و زبان‌های فارسی و انگلیسی…');await getOCRWorker();try{const u='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const r=await fetch(u,{mode:'cors'});if(!r.ok)throw new Error('');await r.arrayBuffer()}catch(e){throw new Error('OCR آماده شد، اما دریافت بخش PDF کامل نشد. یک‌بار دیگر با اینترنت تلاش کن.')}return true}
 function ocrRows(data){
-  const out=[];const lines=data.lines||[];
-  for(const line of lines){const words=(line.words||[]).filter(w=>w.text&&w.text.trim()).sort((a,b)=>b.bbox.x0-a.bbox.x0);if(!words.length)continue;
-    const cells=[];let group=[],last=null;
-    for(const w of words){if(last!==null&&last-w.bbox.x1>42){cells.push(group.map(x=>x.text).join(' ').trim());group=[]}group.push(w);last=w.bbox.x0}
-    if(group.length)cells.push(group.map(x=>x.text).join(' ').trim());
-    out.push(cells.length>1?cells:[line.text.trim()]);
+  // Rebuild table rows from word coordinates: OCR often reports each table cell
+  // as a separate text line, so line-based parsing loses the column structure.
+  const words=(data.words||[]).filter(w=>w.text&&w.text.trim()&&w.bbox);
+  if(words.length){
+    const sorted=words.map(w=>({text:w.text.trim(),x0:w.bbox.x0,x1:w.bbox.x1,y:(w.bbox.y0+w.bbox.y1)/2,h:w.bbox.y1-w.bbox.y0})).sort((a,b)=>a.y-b.y||b.x0-a.x0);
+    const bands=[];
+    for(const w of sorted){let band=bands.find(z=>Math.abs(z.y-w.y)<=Math.max(14,Math.min(34,(z.h+w.h)*.42)));if(!band){band={y:w.y,h:w.h,words:[]};bands.push(band)}band.words.push(w);band.y=band.words.reduce((a,x)=>a+x.y,0)/band.words.length;band.h=Math.max(band.h,w.h)}
+    const out=[];
+    for(const band of bands){const line=band.words.sort((a,b)=>b.x0-a.x0);const cells=[];let group=[],right=null;
+      for(const w of line){if(right!==null&&right-w.x1>Math.max(38,band.h*1.35)){cells.push(group.map(x=>x.text).join(' ').trim());group=[]}group.push(w);right=w.x0}
+      if(group.length)cells.push(group.map(x=>x.text).join(' ').trim());if(cells.length)out.push(cells);
+    }
+    if(out.length)return out;
   }
-  return out.filter(r=>r.some(x=>String(x||'').trim()));
+  return (data.lines||[]).map(line=>[String(line.text||'').trim()]).filter(r=>r[0]);
 }
 async function recognizeCanvas(canvas){const w=await getOCRWorker();const result=await w.recognize(canvas);return ocrRows(result.data)}
 async function parseImageOCR(file){
