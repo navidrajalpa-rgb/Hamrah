@@ -1,7 +1,7 @@
 {
-  "name": "HAMRAH | همراه",
-  "short_name": "همراه",
-  "description": "برنامه‌ریز درسی آفلاین همراه امتحان‌ها",
+  "name": "همراه درس",
+  "short_name": "همراه درس",
+  "description": "برنامه‌ریز درسی فارسی و آفلاین",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
@@ -9,5 +9,12 @@
   "display": "standalone",
   "background_color": "#f4f1ea",
   "theme_color": "#1c2554",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
