@@ -2,19 +2,10 @@
   "name": "همراه درس",
   "short_name": "همراه درس",
   "description": "برنامه‌ریز درسی فارسی و آفلاین",
-  "lang": "fa",
-  "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#f4f1ea",
-  "theme_color": "#1c2554",
+  "lang": "fa", "dir": "rtl", "start_url": "./", "scope": "./",
+  "display": "standalone", "background_color": "#f4f1ea", "theme_color": "#1c2554",
   "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
   ]
 }
