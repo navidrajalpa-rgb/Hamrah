@@ -1,4 +1,4 @@
-const CACHE='hamrah-v12-sync';
+const CACHE='hamrah-v13-sync';
 const FILES=["./","./index.html","./sync.js","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./assets/Vazirmatn-Thin.ttf","./assets/Vazirmatn-ExtraLight.ttf","./assets/Vazirmatn-Light.ttf","./assets/Vazirmatn-Regular.ttf","./assets/Vazirmatn-Medium.ttf","./assets/Vazirmatn-SemiBold.ttf","./assets/Vazirmatn-Bold.ttf","./assets/Vazirmatn-ExtraBold.ttf","./assets/Vazirmatn-Black.ttf","./assets/NotoSansArabicUI-Regular.ttf","./assets/NotoSansArabicUI-Bold.ttf"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
